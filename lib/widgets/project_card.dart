@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/screens/lakon_form.dart';
 import 'package:myportofolio_mobile/screens/lakon_list_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
@@ -44,6 +45,7 @@ class ItemCard extends StatelessWidget {
         context,
         MaterialPageRoute(builder: (context) => const LakonListScreen()),
       );
+      return;
     }
     if (item.name == 'Tambah Item') {
       final loggedIn = await ensureLoggedIn(context);
@@ -52,8 +54,18 @@ class ItemCard extends StatelessWidget {
         context,
         MaterialPageRoute(builder: (context) => const LakonFormPage()),
       );
+      return;
+    }
+    if (item.name == 'Lihat Perjalanan') {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const ExperienceListScreen()),
+      );
+      return;
     }
     if (item.name == 'Tambah Pengalaman') {
+      final loggedIn = await ensureLoggedIn(context);
+      if (!loggedIn || !context.mounted) return;
       await Navigator.push(
         context,
         MaterialPageRoute(builder: (context) => const ExperienceFormPage()),
