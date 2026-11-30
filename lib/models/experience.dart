@@ -2,7 +2,6 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'experience.g.dart';
 
-
 const Map<String, String> experienceCategories = {
   'education': 'Pendidikan',
   'organization': 'Organisasi',
@@ -54,7 +53,6 @@ class Experience {
   @JsonKey(defaultValue: '')
   final String periodLabel;
 
-  
   @JsonKey(defaultValue: '')
   final String thumbnail;
 

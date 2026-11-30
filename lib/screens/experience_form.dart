@@ -115,9 +115,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
         // Layar daftar dibuat baru sehingga langsung mengambil data terbaru.
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-            builder: (context) => const ExperienceListScreen(),
-          ),
+          MaterialPageRoute(builder: (context) => const ExperienceListScreen()),
         );
       } else {
         _resetForm();

@@ -91,9 +91,7 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
                       constraints: BoxConstraints(
                         minHeight: constraints.maxHeight,
                       ),
-                      child: const Center(
-                        child: Text('Belum ada pengalaman.'),
-                      ),
+                      child: const Center(child: Text('Belum ada pengalaman.')),
                     ),
                   ),
                 );
