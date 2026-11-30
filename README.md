@@ -26,3 +26,28 @@ Formulir Tambah Pengalaman saya buat mengikuti model Experience pada versi web, 
 
 Penggunaan AI:
 Saya menggunakan Claude untuk memahami konsep navigasi, layout, dan form pada Tutorial 09, serta membantu menemukan penyebab error pada kode saya. Keterbatasan yang saya temukan pada penggunaan AI adalah pada saat Claude awalnya membuat formulir Edukasi yang tidak sesuai dengan model Experience di web saya. Selain itu, error bottom overflow pada halaman utama baru saya temukan saat menjalankan aplikasi di Chrome, lalu diatasi dengan SingleChildScrollView.
+
+### Tugas 9
+1. Pada model Experience, saya menggunakan @JsonSerializable(fieldRename: FieldRename.snake) agar proses konversi antara objek Dart dan JSON dapat dilakukan secara otomatis, sekaligus menyesuaikan penamaan field dengan format yang digunakan oleh API. Contohnya, periodLabel pada kode Dart akan dikonversi menjadi period_label pada JSON. Dengan begitu, saya tidak perlu menulis proses konversi setiap field secara manual menggunakan Map<String, dynamic>.
+
+Saya juga menggunakan @JsonKey(includeToJson: false) pada beberapa field, seperti id, categoryDisplay, starCount, isStarred, dan starredByNames. Field tersebut tetap bisa dibaca ketika menerima data dari server, tetapi tidak akan ikut dikirim ketika objek Experience diubah menjadi JSON. Hal ini berguna karena beberapa informasi tersebut berasal dari server dan bukan merupakan data yang perlu dikirim saat membuat pengalaman baru.
+
+Salah satu kesalahan yang dapat dicegah adalah mengirimkan id yang seharusnya dibuat oleh server ketika pengguna menambahkan pengalaman baru. Dengan pengaturan tersebut, data yang dikirim hanya berisi field yang memang diperlukan, seperti title, description, category, period_label, dan thumbnail.
+
+2. Future yang digunakan oleh FutureBuilder sebaiknya diinisialisasi di initState() agar proses pengambilan data tidak dijalankan berulang kali setiap kali build() dipanggil. Jika Future dibuat langsung di dalam build(), perubahan tampilan yang menyebabkan widget dibangun ulang dapat memicu request API baru. Akibatnya, aplikasi bisa melakukan request yang tidak diperlukan.
+
+Pada ExperienceListScreen, saya menyimpan Future ke dalam variabel _experiencesFuture di initState(). Jika pengguna ingin memuat ulang data, saya membuat Future baru melalui fungsi _reload() dan memperbarui variabel tersebut menggunakan setState(). Dengan begitu, request baru hanya dilakukan ketika memang diperlukan, misalnya saat pengguna menekan tombol Retry atau melakukan refresh.
+
+Selain itu, ApiClient menggunakan ApiException untuk menangani respons API yang memiliki status code di luar rentang 2xx. Exception ini menyimpan statusCode dan pesan respons server sehingga aplikasi dapat membedakan kegagalan request berdasarkan jenis error-nya. Contohnya, pada halaman daftar pengalaman, aplikasi dapat menampilkan pesan bahwa server memberikan error beserta status code-nya, sedangkan error koneksi ditampilkan dengan pesan yang berbeda. Cara ini lebih jelas dibandingkan mengembalikan null, karena informasi mengenai penyebab kegagalan tidak hilang.
+
+3. SessionAuthentication menggunakan session yang disimpan oleh server dan biasanya diidentifikasi melalui cookie yang dikirim oleh browser. Mekanisme ini cocok untuk aplikasi berbasis web yang menggunakan session login. Sementara itu, TokenAuthentication menggunakan token sebagai bukti autentikasi. Client perlu menyertakan token tersebut pada header setiap request yang membutuhkan autentikasi.
+
+Pada aplikasi mobile yang saya buat, TokenAuthentication digunakan karena aplikasi perlu mengirimkan token secara langsung melalui header HTTP. Hal ini terlihat pada ApiClient, misalnya ketika membuat pengalaman baru, aplikasi mengirimkan header Authorization: Token $token. Dengan cara ini, aplikasi mobile tidak perlu bergantung pada mekanisme cookie dan session seperti pada browser.
+
+SessionAuthentication tetap dapat diaktifkan di backend agar akses yang menggunakan autentikasi berbasis session tetap didukung. Jadi, kedua metode tersebut dapat digunakan sesuai kebutuhan client: session untuk akses berbasis browser dan token untuk aplikasi mobile.
+
+4. Pada file .github/workflows/main.yaml, terdapat dua job utama, yaitu build dan build_apk. Job build menggunakan workflow dari VeryGoodOpenSource/very_good_workflows untuk menjalankan pemeriksaan kualitas kode Flutter. Saya juga menambahkan perintah dart run build_runner build --delete-conflicting-outputs pada bagian setup agar file hasil generate tersedia sebelum proses pemeriksaan dilakukan. Selain itu, konfigurasi coverage_excludes: "**/*.g.dart" digunakan agar file hasil generate tidak dihitung dalam laporan coverage, sedangkan min_coverage: 0 menetapkan batas minimum coverage sebesar 0.
+
+Job build_apk dijalankan setelah job build berhasil, sesuai konfigurasi needs: build. Job ini melakukan checkout repository, menyiapkan Flutter, mengunduh dependencies, menjalankan code generation, kemudian membangun aplikasi dalam bentuk release APK. Setelah berhasil, file APK diunggah sebagai artifact dengan nama app-release-apk, sehingga hasil build dapat diunduh dari GitHub Actions.
+
+File *.g.dart dimasukkan ke dalam .gitignore karena file tersebut merupakan hasil generate dari build_runner, bukan file yang ditulis secara manual. Dengan mengabaikannya, repository tidak perlu menyimpan file hasil generate yang sebenarnya dapat dibuat kembali dari model sumber. Walaupun tidak disimpan di Git, CI tetap dapat menggunakannya karena workflow menjalankan build_runner sebelum proses build APK.
